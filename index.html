@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fff6fb 0%, #ffe7f1 100%);
+      color: #2c1a22;
+      overflow-x: hidden;
+    }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-hearts span {
+      position: absolute;
+      bottom: -40px;
+      font-size: 22px;
+      opacity: 0.18;
+      animation: floatUp linear infinite;
+    }
+
+    .floating-hearts span:nth-child(1) { left: 8%; animation-duration: 13s; }
+    .floating-hearts span:nth-child(2) { left: 20%; animation-duration: 16s; }
+    .floating-hearts span:nth-child(3) { left: 35%; animation-duration: 11s; }
+    .floating-hearts span:nth-child(4) { left: 50%; animation-duration: 15s; }
+    .floating-hearts span:nth-child(5) { left: 65%; animation-duration: 12s; }
+    .floating-hearts span:nth-child(6) { left: 78%; animation-duration: 17s; }
+    .floating-hearts span:nth-child(7) { left: 90%; animation-duration: 14s; }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(0) scale(1);
+        opacity: 0.15;
+      }
+      to {
+        transform: translateY(-110vh) scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      padding: 34px 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+    }
+
+    p {
+      line-height: 1.7;
+      font-size: 1.05rem;
+    }
+
+    .subtitle {
+      color: #6a5060;
+      max-width: 560px;
+      margin: 0 auto 24px;
+    }
+
+    .start-btn,
+    .option-btn,
+    .next-btn,
+    .restart-btn {
+      border: none;
+      background: #ff72a6;
+      color: white;
+      padding: 14px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      box-shadow: 0 10px 22px rgba(255, 114, 166, 0.28);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .start-btn:hover,
+    .option-btn:hover,
+    .next-btn:hover,
+    .restart-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .start-btn:focus-visible,
+    .option-btn:focus-visible,
+    .next-btn:focus-visible,
+    .restart-btn:focus-visible {
+      outline: 3px solid #ff9cbd;
+      outline-offset: 3px;
+    }
+
+    .quiz-box {
+      display: none;
+    }
+
+    .question-number {
+      font-size: 0.95rem;
+      color: #8b6578;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .option-btn {
+      background: white;
+      color: #402835;
+      border: 2px solid #ffd3e4;
+      box-shadow: none;
+      font-weight: 600;
+    }
+
+    .option-btn.correct {
+      background: #dff9e8;
+      border-color: #8fddac;
+      color: #1d5a35;
+    }
+
+    .option-btn.wrong {
+      background: #ffe4ea;
+      border-color: #ff9cbd;
+      color: #992a58;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .feedback {
+      min-height: 30px;
+      margin: 18px 0 8px;
+      font-weight: 600;
+      color: #7d5567;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-screen {
+      display: none;
+      background: radial-gradient(circle at top, #fff9fc, #ffdce9 70%);
+      border-radius: 24px;
+      padding: 8px 0 0;
+    }
+
+    .heart-panel-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 18px 0 10px;
+    }
+
+    .heart-panel {
+      position: relative;
+      width: min(92%, 620px);
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      filter: drop-shadow(0 18px 34px rgba(255, 111, 165, 0.25));
+    }
+
+    .heart-shape {
+      display: none;
+    }
+
+    .heart-message {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      background: #ff6fa5;
+      color: white;
+      font-size: 1rem;
+      line-height: 1.7;
+      font-weight: 600;
+      text-align: center;
+      word-break: break-word;
+      padding: 32px 28px;
+      border-radius: 28px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+    }
+
+    .small-note {
+      color: #785b69;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .card {
+        padding: 26px 18px;
+      }
+
+      .question-text {
+        font-size: 1.2rem;
+      }
+
+      .heart-panel {
+        width: 100%;
+      }
+
+      .heart-message {
+        max-width: 100%;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        padding: 24px 18px;
+      }
+    }
+
+      .question-text {
+        font-size: 1.2rem;
+      }
+
+      .heart-panel {
+        min-height: 360px;
+        padding: 60px 26px 44px;
+      }
+
+      .heart-message {
+        max-width: 240px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-hearts" aria-hidden="true">
+    <span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span>
+  </div>
+
+  <div class="container">
+    <div class="card" id="mainCard">
+      <div id="introScreen">
+        <h1>Hi Love ❤️</h1>
+        <p class="subtitle">
+          I made a little quiz just for you. Every right answer unlocks the next part. And at the end, there is something waiting for you from me.
+        </p>
+        <button type="button" class="start-btn" id="startBtn">Start the quiz</button>
+      </div>
+
+      <div class="quiz-box" id="quizBox">
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <button type="button" class="next-btn hidden" id="nextBtn">Next question</button>
+      </div>
+
+      <div class="result-screen" id="resultScreen">
+        <h2>You got to the end 💖</h2>
+        <div class="heart-panel-wrap">
+          <div class="heart-panel">
+            <div class="heart-shape" aria-hidden="true"></div>
+            <div class="heart-message" id="finalMessage">
+              Hey Baby, I know we have been going through a rough patch these months, but I just wanted to remind you that I still love you a lot and I miss you every day. The spark in my heart has not died. It still misses everything that we are and everything we did, and it really misses holding you and kissing your forehead before every goodbye. I know I have not been good and it has been tough, but I hope this makes it slightly better. No matter how far away you are right now, my heart still finds its way back to you every single time. ❤️
+            </div>
+          </div>
+        </div>
+        <p class="small-note">Made with all my love, Sending you Hugs and Kisses 😘😘</p>
+        <button type="button" class="restart-btn" id="restartBtn">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Let us start a little less easy — which flower is my fav flower?",
+        options: ["Genda", "Sunphauler", "kamal", "Dundelion"],
+        correct: 2,
+        correctMessage: "Bajhpa se bada koi nahi 🧡. 🌻"
+      },
+      {
+        question: "Bridgerton question — who is the hottest character in Bridgeton?",
+        options: ["Anthony", "Benedict", "Colin", "Simon", "Only and Only my sweet baby pie face - Amu"],
+        correct: 4,
+        correctMessage: "Correct. The facts are facts"
+      },
+      {
+        question: "Freebie - who wrote It Ends With Us?",
+        options: ["You? - because you decide when it ends", "Me? lol", "Colleen bhahiya", "Haat padhne wali teri dost"],
+        correct: 2,
+        correctMessage: "Exactly. You know your books."
+      },
+      {
+        question: "which city gave me the chance to kiss the prettiest girl in the world a.k.a you?",
+        options: ["Mumbai - Ew", "Pune -❤️❤️❤️", "Nashik- **Puke**"],
+        correct: 1,
+        correctMessage: "Yes. Pune will always mean something special to me because of you. ❤️"
+      },
+      {
+        question: "And where was our first date?",
+        options: ["Talli", "Chaurahe Ke Paar", "Your House", "Access 125 ki seat"],
+        correct: 3,
+        correctMessage: "Tricky toh tha yeh, but I feel nothing beats having you holding onto me"
+      },
+      {
+        question: "Now to test if you deserve me - Math round one — what is 18 × 7?",
+        options: ["112", "126", "134", "144"],
+        correct: 1,
+        correctMessage: "Tuka mar na? Smart and pretty is unfair honestly."
+      },
+      {
+        question: "Math round two — if x² - 5x + 6 = 0, which pair is the solution?",
+        options: ["x = -2 and x = -3", "x = 1 and x = 6", "x = 2 and x = 3", "x = 0 and x = 6"],
+        correct: 2,
+        correctMessage: "Saare button press karke answer nikala shameless. 💅"
+      },
+      {
+        question: "One last one — what shape is waiting for you at the end?",
+        options: ["Dick", "Heart", "Boobie", "Sitara"],
+        correct: 1,
+        correctMessage: "Go get it, love. 💖"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let answeredCorrectly = false;
+    let wrongAnswerTimeoutId = null;
+
+    const introScreen = document.getElementById("introScreen");
+    const quizBox = document.getElementById("quizBox");
+    const resultScreen = document.getElementById("resultScreen");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function clearWrongAnswerTimeout() {
+      if (wrongAnswerTimeoutId !== null) {
+        clearTimeout(wrongAnswerTimeoutId);
+        wrongAnswerTimeoutId = null;
+      }
+    }
+
+    function startQuiz() {
+      clearWrongAnswerTimeout();
+      currentQuestion = 0;
+      answeredCorrectly = false;
+      introScreen.style.display = "none";
+      resultScreen.style.display = "none";
+      quizBox.style.display = "block";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      clearWrongAnswerTimeout();
+      answeredCorrectly = false;
+      nextBtn.classList.add("hidden");
+      feedback.textContent = "";
+
+      const q = questions[currentQuestion];
+      questionNumber.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      questionText.textContent = q.question;
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.textContent = option;
+        button.addEventListener("click", () => checkAnswer(index, button));
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selectedIndex, selectedButton) {
+      if (answeredCorrectly) {
+        return;
+      }
+
+      clearWrongAnswerTimeout();
+      const q = questions[currentQuestion];
+      const allButtons = optionsContainer.querySelectorAll(".option-btn");
+
+      if (selectedIndex === q.correct) {
+        answeredCorrectly = true;
+        selectedButton.classList.add("correct");
+        feedback.textContent = q.correctMessage;
+        nextBtn.classList.remove("hidden");
+        allButtons.forEach((button) => {
+          button.disabled = true;
+        });
+      } else {
+        selectedButton.classList.add("wrong");
+        feedback.textContent = "Nopeee, try again baby 😘";
+        wrongAnswerTimeoutId = setTimeout(() => {
+          selectedButton.classList.remove("wrong");
+          if (!answeredCorrectly) {
+            feedback.textContent = "";
+          }
+          wrongAnswerTimeoutId = null;
+        }, 900);
+      }
+    }
+
+    function nextQuestion() {
+      if (!answeredCorrectly) {
+        return;
+      }
+
+      currentQuestion += 1;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      clearWrongAnswerTimeout();
+      quizBox.style.display = "none";
+      resultScreen.style.display = "block";
+    }
+
+    function restartQuiz() {
+      clearWrongAnswerTimeout();
+      currentQuestion = 0;
+      answeredCorrectly = false;
+      feedback.textContent = "";
+      nextBtn.classList.add("hidden");
+      resultScreen.style.display = "none";
+      quizBox.style.display = "none";
+      introScreen.style.display = "block";
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restartQuiz);
+  </script>
+</body>
+</html>
